@@ -184,6 +184,28 @@ h2 {
 #player { pointer-events: none; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8)); }
 #player .accent { fill: var(--accent); }
 
+/* Walking animation: legs and arms swing from the top, and the body bobs. */
+#player .limb { transform-box: fill-box; transform-origin: 50% 10%; }
+#player.walking .leg-a, #player.walking .arm-b { animation: swing 0.22s ease-in-out infinite alternate; }
+#player.walking .leg-b, #player.walking .arm-a { animation: swing 0.22s ease-in-out infinite alternate-reverse; }
+#player.walking .bob { animation: bob 0.22s ease-in-out infinite alternate; }
+#player.walking .shadow { animation: shadow 0.22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+
+@keyframes swing {
+  from { transform: rotate(-32deg); }
+  to { transform: rotate(32deg); }
+}
+
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2.5px); }
+}
+
+@keyframes shadow {
+  from { transform: scale(1); }
+  to { transform: scale(0.85); }
+}
+
 #prompt {
   position: absolute;
   left: 50%;
