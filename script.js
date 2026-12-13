@@ -17,8 +17,8 @@
 // 1. THE ROOMS
 // =====================================================
 // code:   the door code. It needs one letter per object (5 objects = 5 letters).
-//         Objects are searched in the order they are listed here:
-//         object 1 reveals letter 1, object 2 reveals letter 2, and so on.
+//         The first object the player solves reveals letter 1, the second
+//         reveals letter 2, and so on, whichever objects those turn out to be.
 // riddle: the note that leads the player TO this object.
 // ground: the height of the floor the player walks on.
 // ladders: each ladder stands at x and climbs to a platform at height "top".
@@ -27,6 +27,10 @@
 // x, y:   where the centre of the object sits in the scene (800 wide, 450 tall).
 // w, h:   the size of the area you can click.
 // answer: the position of the correct choice. 0 = first, 1 = second, 2 = third, 3 = fourth.
+//
+// Every time a room starts, the game shuffles three things: the order the
+// objects must be searched in, which question each object asks, and the order
+// of the answer choices. So nothing here is tied to the order it is listed in. You only need to keep "answer" correct in this list.
 const rooms = [
   {
     name: "Battle School Barracks",
@@ -362,6 +366,45 @@ let startedAt = 0;    // when the player pressed Begin (for the timer)
 let lockdowns = 0;    // how many wrong answers the player has given
 let mode = "normal";  // "normal" or "speedrun"
 let penaltyTime = 0;  // extra milliseconds added to the clock in speedrun mode
+let deck = [];        // this room's questions, shuffled: deck[0] is asked at the first stop
+let trail = [];       // the order the objects must be searched in: trail[0] is the first stop
+
+// Returns a shuffled copy of a list (the Fisher-Yates shuffle).
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Builds a freshly shuffled set of questions for the current room.
+// The same five questions are used, but which object asks which question
+// changes every time, and so does the order of the answer choices.
+function dealQuestions() {
+  const room = rooms[roomIndex];
+
+  const questions = room.objects.map(object => {
+    // True/False questions keep their order. Everything else is shuffled.
+    if (object.choices.length <= 2) {
+      return { q: object.q, choices: object.choices, answer: object.answer };
+    }
+    const correctText = object.choices[object.answer];
+    const choices = shuffle(object.choices);
+    return { q: object.q, choices: choices, answer: choices.indexOf(correctText) };
+  });
+
+  deck = shuffle(questions);
+
+  // The riddle trail is shuffled too: a random order to visit the objects in.
+  trail = shuffle(room.objects.map((object, i) => i));
+}
+
+// Which stop on the trail an object is: 0 for the first object to search, 1 for the second...
+function stopOf(i) {
+  return trail.indexOf(i);
+}
 
 // The time on the clock: real time since Begin, plus any speedrun penalties.
 function elapsed() {
@@ -397,7 +440,7 @@ const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arr
 // The note the player is currently following.
 function currentNote() {
   const room = rooms[roomIndex];
-  return found < room.objects.length ? room.objects[found].riddle : DOOR_NOTE;
+  return found < room.objects.length ? room.objects[trail[found]].riddle : DOOR_NOTE;
 }
 
 // Turns a number of milliseconds into a clock reading like "04:37".
@@ -470,7 +513,7 @@ function renderRoom(showBriefing) {
     return `<span class="slot ${i < found ? "filled" : ""}">${i < found ? letter : ""}</span>`;
   }).join("");
 
-  const objects = room.objects.map((o, i) => hotspot(i, o, i < found)).join("");
+  const objects = room.objects.map((o, i) => hotspot(i, o, stopOf(i) < found)).join("");
   const door = hotspot("door", room.door, false);
 
   game.innerHTML = `
@@ -768,6 +811,10 @@ function showPanel(html) {
     `<button id="close" aria-label="Close">&times;</button>` + html;
   document.getElementById("overlay").hidden = false;
   document.getElementById("close").onclick = closePanel;
+
+  // Put the keyboard on the panel's main button, so Enter presses it.
+  const main = document.getElementById("go");
+  if (main) main.focus();
 }
 
 function closePanel() {
@@ -780,20 +827,21 @@ function closePanel() {
 function openObject(i) {
   const room = rooms[roomIndex];
   const object = room.objects[i];
+  const stop = stopOf(i);
 
   // Already solved: remind the player of its letter.
-  if (i < found) {
+  if (stop < found) {
     showPanel(`
       <p class="eyebrow">Already searched</p>
       <h3>${object.label}</h3>
-      <div class="big-letter">${room.code[i]}</div>
-      <p>Letter ${i + 1} of the door code.</p>
+      <div class="big-letter">${room.code[stop]}</div>
+      <p>Letter ${stop + 1} of the door code.</p>
     `);
     return;
   }
 
   // Not the object the note is pointing to.
-  if (i > found) {
+  if (stop > found) {
     showPanel(`
       <p class="eyebrow">${object.label}</p>
       <h3>Nothing here yet</h3>
@@ -805,13 +853,14 @@ function openObject(i) {
     return;
   }
 
+  const question = deck[stop];
   showPanel(`
     <p class="eyebrow">${object.label}</p>
-    <p class="question">${object.q}</p>
+    <p class="question">${question.q}</p>
     <div id="choices"></div>
   `);
 
-  object.choices.forEach((text, choice) => {
+  question.choices.forEach((text, choice) => {
     const button = document.createElement("button");
     button.className = "choice";
     button.textContent = text;
@@ -824,14 +873,15 @@ function openObject(i) {
 function checkAnswer(i, choice) {
   const room = rooms[roomIndex];
   const object = room.objects[i];
+  const stop = stopOf(i);
 
-  if (choice === object.answer) {
+  if (choice === deck[stop].answer) {
     found++;
     renderRoom(false);
     updateNear();
     showPanel(`
-      <p class="eyebrow">Clue found: letter ${i + 1}</p>
-      <div class="big-letter">${room.code[i]}</div>
+      <p class="eyebrow">Clue found: letter ${stop + 1}</p>
+      <div class="big-letter">${room.code[stop]}</div>
       <p>A new note is tucked inside the ${object.label}:</p>
       <p class="riddle">${currentNote()}</p>
       <button class="choice" id="go">Keep searching</button>
@@ -883,6 +933,7 @@ function startPenalty() {
 // Starts (or restarts) the current room from the beginning.
 function startRoom() {
   found = 0;
+  dealQuestions();
   player.level = "ground";
   player.ladder = null;
   player.x = START_X;
