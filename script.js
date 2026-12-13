@@ -1,6 +1,6 @@
 // =====================================================
 // ENDER'S GAME ESCAPE ROOM
-// Walk around each room with W A S D and press E to search.
+// Walk with A and D, climb ladders with W and S, and press E to search.
 // A note with a riddle tells you which object to search next.
 // Each object hides a question. A correct answer reveals one
 // letter of the door code and a new note for the next object.
@@ -11,6 +11,9 @@
 //         Objects are searched in the order they are listed here:
 //         object 1 reveals letter 1, object 2 reveals letter 2, and so on.
 // riddle: the note that leads the player TO this object.
+// ground: the height of the floor the player walks on.
+// ladders: each ladder stands at x and climbs to a platform at height "top".
+//         The platform runs sideways from "from" to "to".
 // art:    which drawing to use (the drawings are at the bottom of this file).
 // x, y:   where the centre of the object sits in the scene (800 wide, 450 tall).
 // w, h:   the size of the area you can click.
@@ -23,6 +26,10 @@ const rooms = [
     backdrop: "barracks",
     briefing: "Lights out in ten minutes, Launchie. Search the barracks. Every object hides one letter of the door code.",
     code: "THEHI",
+    ground: 330,
+    ladders: [
+      { x: 350, top: 172, from: 338, to: 520 }
+    ],
     door: { art: "door1", label: "Door", x: 726, y: 205, w: 92, h: 192 },
     objects: [
       {
@@ -74,7 +81,7 @@ const rooms = [
         answer: 2
       },
       {
-        art: "standings", label: "Standings", x: 440, y: 116, w: 148, h: 92,
+        art: "standings", label: "Standings", x: 440, y: 100, w: 148, h: 92,
         riddle: "Ender's name sat at my top, and it won him more enemies than friends.",
         q: "On the shuttle, Graff praises Ender in front of the launchies. Considering the result, this choice shows Graff to be",
         choices: [
@@ -94,6 +101,10 @@ const rooms = [
     backdrop: "command",
     briefing: "You are deep inside the asteroid Eros. The simulator is waiting. Find the five letters before Mazer Rackham returns.",
     code: "VEQUE",
+    ground: 350,
+    ladders: [
+      { x: 262, top: 185, from: 104, to: 274 }
+    ],
     door: { art: "door2", label: "Door", x: 738, y: 226, w: 92, h: 180 },
     objects: [
       {
@@ -163,6 +174,10 @@ const rooms = [
     backdrop: "giant",
     briefing: "You have fallen into the Fantasy Game. The Giant is watching. Choose carefully and collect the five letters.",
     code: "ENFOR",
+    ground: 400,
+    ladders: [
+      { x: 510, top: 256, from: 498, to: 688 }
+    ],
     door: { art: "door3", label: "Door", x: 738, y: 300, w: 92, h: 156 },
     objects: [
       {
@@ -202,7 +217,7 @@ const rooms = [
         answer: 1
       },
       {
-        art: "mirror", label: "Mirror", x: 118, y: 250, w: 84, h: 152,
+        art: "mirror", label: "Mirror", x: 118, y: 300, w: 84, h: 152,
         riddle: "I am honest in a cruel way: I gave a boy his brother's face.",
         q: "Command School is on Eros, named for the Greek god of love. Read alongside the ending, the name most plausibly underscores that",
         choices: [
@@ -234,7 +249,12 @@ const rooms = [
     backdrop: "hive",
     briefing: "The tunnels are silent. Something left a message here for you. Find the last five letters.",
     code: "GIVES",
-    door: { art: "door4", label: "Door", x: 716, y: 262, w: 104, h: 172 },
+    ground: 400,
+    ladders: [
+      { x: 170, top: 180, from: 158, to: 300 },
+      { x: 510, top: 190, from: 498, to: 650 }
+    ],
+    door: { art: "door4", label: "Door", x: 716, y: 275, w: 104, h: 172 },
     objects: [
       {
         art: "cocoon", label: "Cocoon", x: 400, y: 292, w: 136, h: 160,
@@ -249,7 +269,7 @@ const rooms = [
         answer: 3
       },
       {
-        art: "worker", label: "Worker", x: 152, y: 236, w: 140, h: 116,
+        art: "worker", label: "Worker", x: 270, y: 300, w: 140, h: 116,
         riddle: "I have hands but no will of my own. When my queen dies, I simply stop.",
         q: "At Command School, Ender dreams of Formics sifting through his memories. Looking back, the dreams foreshadow that",
         choices: [
@@ -285,7 +305,7 @@ const rooms = [
         answer: 0
       },
       {
-        art: "armor", label: "Old armor", x: 150, y: 384, w: 124, h: 64,
+        art: "armor", label: "Old armor", x: 84, y: 384, w: 124, h: 64,
         riddle: "Humans came into these tunnels once before Ender did. I am what one of them left behind.",
         q: "Chapters open with unnamed adults discussing Ender. As foreshadowing, these exchanges work mainly by",
         choices: [
@@ -307,9 +327,13 @@ const KEY = rooms.map(room => room.code).join("");
 // How long a wrong answer locks the room, in seconds.
 const LOCKOUT_SECONDS = 30;
 
-// How fast the player walks, and how close they must stand to search something.
+// How fast the player walks and climbs, and how close they must stand to search something.
 const WALK_SPEED = 230;
+const CLIMB_SPEED = 140;
 const REACH = 26;
+const GRAB = 14;     // how close the player must be to a ladder to grab it
+const FEET = 24;     // distance from the middle of the player down to their feet
+const START_X = 40;  // where the player starts in each room
 
 // The note shown once every clue in a room has been found.
 const DOOR_NOTE = "You have every letter. Now find the way out.";
@@ -324,8 +348,9 @@ let locked = false;   // true while the player is serving a wrong-answer penalty
 let nearId = null;    // the object the player is standing next to, if any
 
 // The player's position in the scene, and the keys being held down.
-const START = { x: 40, y: 425 };
-const player = { x: START.x, y: START.y, facing: 1 };
+// level is "ground" or the number of the platform the player is standing on.
+// ladder is the number of the ladder being climbed, or null.
+const player = { x: START_X, y: 0, facing: 1, level: "ground", ladder: null };
 const keys = new Set();
 const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"];
 
@@ -368,9 +393,10 @@ function renderRoom(showBriefing) {
     <div class="stage">
       <svg id="scene" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
         ${BACKDROP[room.backdrop]}
+        ${laddersArt(room)}
         ${objects}
         ${door}
-        <g id="player" transform="translate(${player.x} ${player.y})">${ART.player}</g>
+        <g id="player" transform="translate(${player.x.toFixed(1)} ${player.y.toFixed(1)}) scale(${player.facing} 1)">${ART.player}</g>
       </svg>
       <div id="prompt" hidden></div>
       <div id="overlay" hidden><div id="panel"></div></div>
@@ -381,7 +407,7 @@ function renderRoom(showBriefing) {
       <span class="status-hint">${found} of ${room.objects.length} clues found</span>
     </div>
     <p class="note"><span class="status-label">Your note</span> ${currentNote()}</p>
-    <p class="controls">Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> &nbsp; Search with <kbd>E</kbd></p>
+    <p class="controls">Walk with <kbd>A</kbd> <kbd>D</kbd> &nbsp; Climb ladders with <kbd>W</kbd> <kbd>S</kbd> &nbsp; Search with <kbd>E</kbd></p>
   `;
 
   // Clicking still works, but only on the object you are standing next to.
@@ -409,6 +435,24 @@ function renderRoom(showBriefing) {
     `);
     document.getElementById("go").onclick = closePanel;
   }
+}
+
+// Draws every ladder in the room, with the platform at its top.
+function laddersArt(room) {
+  return room.ladders.map(ladder => {
+    let rungs = "";
+    for (let y = ladder.top + 12; y < room.ground; y += 14) {
+      rungs += `M${ladder.x - 9} ${y}H${ladder.x + 9}`;
+    }
+    return `
+      <g class="climb">
+        <path class="brace" d="M${ladder.from + 14} ${ladder.top + 7}v12M${ladder.to - 14} ${ladder.top + 7}v12"/>
+        <rect class="platform" x="${ladder.from}" y="${ladder.top}" width="${ladder.to - ladder.from}" height="7" rx="3"/>
+        <path class="rails" d="M${ladder.x - 9} ${ladder.top}V${room.ground}M${ladder.x + 9} ${ladder.top}V${room.ground}"/>
+        <path class="rungs" d="${rungs}"/>
+      </g>
+    `;
+  }).join("");
 }
 
 // Builds one drawing for the scene.
@@ -449,6 +493,24 @@ document.addEventListener("keydown", event => {
 document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
 
+// The height the player's centre sits at when standing on the ground or on a platform.
+function standingY(level) {
+  const room = rooms[roomIndex];
+  const surface = level === "ground" ? room.ground : room.ladders[level].top;
+  return surface - FEET;
+}
+
+// Returns the number of the ladder the player can grab right now, or null.
+// From the ground you can grab any ladder. From a platform, only its own ladder.
+function ladderInReach() {
+  const ladders = rooms[roomIndex].ladders;
+  for (let k = 0; k < ladders.length; k++) {
+    const close = Math.abs(player.x - ladders[k].x) < GRAB;
+    if (close && (player.level === "ground" || player.level === k)) return k;
+  }
+  return null;
+}
+
 // Runs about 60 times a second: moves the player and checks what is nearby.
 let lastTime = 0;
 function frame(time) {
@@ -459,29 +521,77 @@ function frame(time) {
   let moving = false;
 
   if (!panelOpen()) {
-    let dx = 0;
-    let dy = 0;
-    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
-    if (keys.has("d") || keys.has("arrowright")) dx += 1;
-    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
-    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+    const room = rooms[roomIndex];
+    const left = keys.has("a") || keys.has("arrowleft");
+    const right = keys.has("d") || keys.has("arrowright");
+    const up = keys.has("w") || keys.has("arrowup");
+    const down = keys.has("s") || keys.has("arrowdown");
 
-    if (dx !== 0 || dy !== 0) {
-      moving = true;
-      const length = Math.hypot(dx, dy); // keeps diagonal movement the same speed
-      player.x += (dx / length) * WALK_SPEED * seconds;
-      player.y += (dy / length) * WALK_SPEED * seconds;
-      player.x = Math.max(16, Math.min(784, player.x));
-      player.y = Math.max(40, Math.min(432, player.y));
-      if (dx !== 0) player.facing = dx;
+    if (player.ladder !== null) {
+      // ----- On a ladder: W and S climb, and you step off at either end -----
+      const ladder = room.ladders[player.ladder];
+      const topY = ladder.top - FEET;
+      const bottomY = room.ground - FEET;
 
+      if (up && !down) { player.y -= CLIMB_SPEED * seconds; moving = true; }
+      if (down && !up) { player.y += CLIMB_SPEED * seconds; moving = true; }
+
+      if (player.y <= topY) {
+        player.y = topY;
+        player.level = player.ladder;
+        player.ladder = null;
+      } else if (player.y >= bottomY) {
+        player.y = bottomY;
+        player.level = "ground";
+        player.ladder = null;
+      }
+    } else {
+      // ----- On the ground or a platform: A and D walk -----
+      if (left !== right) {
+        player.facing = right ? 1 : -1;
+        player.x += player.facing * WALK_SPEED * seconds;
+        moving = true;
+      }
+
+      // Stay inside the room, or on the platform you are standing on.
+      let minX = 16;
+      let maxX = 784;
+      if (player.level !== "ground") {
+        minX = room.ladders[player.level].from + 8;
+        maxX = room.ladders[player.level].to - 8;
+      }
+      player.x = Math.max(minX, Math.min(maxX, player.x));
+
+      // Grab a ladder: W from the ground, S from the platform at its top.
+      const k = ladderInReach();
+      if (k !== null) {
+        if (up && player.level === "ground") {
+          player.ladder = k;
+          player.x = room.ladders[k].x;
+          player.y = room.ground - FEET - 1;
+          moving = true;
+        } else if (down && player.level === k) {
+          player.ladder = k;
+          player.x = room.ladders[k].x;
+          player.y = room.ladders[k].top - FEET + 1;
+          moving = true;
+        }
+      }
+    }
+
+    if (moving && figure) {
       figure.setAttribute("transform", `translate(${player.x.toFixed(1)} ${player.y.toFixed(1)}) scale(${player.facing} 1)`);
       updateNear();
     }
   }
 
-  // The "walking" class switches the leg and arm animation on and off (see style.css).
-  if (figure) figure.classList.toggle("walking", moving);
+  // These classes switch the walking and climbing animations on and off (see style.css).
+  if (figure) {
+    const onLadder = player.ladder !== null;
+    figure.classList.toggle("walking", moving && !onLadder);
+    figure.classList.toggle("climbing", onLadder);
+    figure.classList.toggle("paused", onLadder && !moving);
+  }
   requestAnimationFrame(frame);
 }
 
@@ -493,28 +603,34 @@ function updateNear() {
 
   let best = null;
   let bestDistance = Infinity;
-  things.forEach(thing => {
+  if (player.ladder === null) things.forEach(thing => {
     const o = thing.o;
     const inside = Math.abs(player.x - o.x) < o.w / 2 + REACH && Math.abs(player.y - o.y) < o.h / 2 + REACH;
-    const distance = Math.hypot(player.x - o.x, player.y - o.y);
+    const distance = Math.abs(player.x - o.x); // sideways distance decides which object is closest
     if (inside && distance < bestDistance) {
       best = thing;
       bestDistance = distance;
     }
   });
 
-  const newId = best ? best.id : null;
-  if (newId === nearId) return;
-  nearId = newId;
-
+  nearId = best ? best.id : null;
   document.querySelectorAll(".hot").forEach(element => {
     element.classList.toggle("near", element.dataset.id === String(nearId));
   });
-  setPrompt(best ? `Press E to search the ${best.o.label}` : "");
+
+  // Work out which hint to show at the bottom of the scene.
+  let hint = "";
+  if (best) {
+    hint = `Press E to search the ${best.o.label}`;
+  } else if (player.ladder === null && ladderInReach() !== null) {
+    hint = player.level === "ground" ? "Press W to climb" : "Press S to climb down";
+  }
+  setPrompt(hint);
 }
 
 function setPrompt(text) {
   const prompt = document.getElementById("prompt");
+  if (prompt.textContent === text) return;
   prompt.textContent = text;
   prompt.hidden = text === "";
 }
@@ -639,8 +755,10 @@ function startPenalty() {
 // Starts (or restarts) the current room from the beginning.
 function startRoom() {
   found = 0;
-  player.x = START.x;
-  player.y = START.y;
+  player.level = "ground";
+  player.ladder = null;
+  player.x = START_X;
+  player.y = standingY("ground");
   player.facing = 1;
   keys.clear();
   renderRoom(true);
@@ -1063,5 +1181,5 @@ const ART = {
 };
 
 // Start the game. This must stay at the very end of the file.
-renderRoom(true);
+startRoom();
 requestAnimationFrame(frame);
