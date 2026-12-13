@@ -1,3 +1,5 @@
+"use strict";
+
 // =====================================================
 // ENDER'S GAME ESCAPE ROOM
 // Walk with A and D, climb ladders with W and S, and press E to search.
@@ -6,7 +8,14 @@
 // letter of the door code and a new note for the next object.
 // =====================================================
 
-// ---------- THE ROOMS ----------
+// This file has three parts:
+//   1. THE ROOMS  - the questions, riddles, ladders and door codes
+//   2. THE GAME   - the code that makes everything work
+//   3. ARTWORK    - the drawings
+
+// =====================================================
+// 1. THE ROOMS
+// =====================================================
 // code:   the door code. It needs one letter per object (5 objects = 5 letters).
 //         Objects are searched in the order they are listed here:
 //         object 1 reveals letter 1, object 2 reveals letter 2, and so on.
@@ -324,8 +333,11 @@ const rooms = [
 // THEHI + VEQUE + ENFOR + GIVES = "THE HIVE QUEEN FORGIVES"
 const KEY = rooms.map(room => room.code).join("");
 
-// How long a wrong answer locks the room, in seconds.
+// Normal mode: how long a wrong answer locks the room, in seconds.
 const LOCKOUT_SECONDS = 30;
+
+// Speedrun mode: how many seconds a wrong answer adds to the clock.
+const SPEEDRUN_PENALTY = 30;
 
 // How fast the player walks and climbs, and how close they must stand to search something.
 const WALK_SPEED = 230;
@@ -339,13 +351,41 @@ const START_X = 40;  // where the player starts in each room
 const DOOR_NOTE = "You have every letter. Now find the way out.";
 
 // =====================================================
-// THE GAME
+// 2. THE GAME
 // =====================================================
 const game = document.getElementById("game");
 let roomIndex = 0;
 let found = 0;        // how many clues have been found in the current room
 let locked = false;   // true while the player is serving a wrong-answer penalty
 let nearId = null;    // the object the player is standing next to, if any
+let startedAt = 0;    // when the player pressed Begin (for the timer)
+let lockdowns = 0;    // how many wrong answers the player has given
+let mode = "normal";  // "normal" or "speedrun"
+let penaltyTime = 0;  // extra milliseconds added to the clock in speedrun mode
+
+// The time on the clock: real time since Begin, plus any speedrun penalties.
+function elapsed() {
+  return Date.now() - startedAt + penaltyTime;
+}
+
+// The best speedrun time is remembered in this browser. Storage can be
+// unavailable (for example in private windows), so both functions fail quietly.
+function loadBest() {
+  try {
+    const saved = Number(localStorage.getItem("enders-escape-best"));
+    return saved > 0 ? saved : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveBest(milliseconds) {
+  try {
+    localStorage.setItem("enders-escape-best", String(milliseconds));
+  } catch (error) {
+    // Nothing to do: the game still works without a saved best time.
+  }
+}
 
 // The player's position in the scene, and the keys being held down.
 // level is "ground" or the number of the platform the player is standing on.
@@ -358,6 +398,60 @@ const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arr
 function currentNote() {
   const room = rooms[roomIndex];
   return found < room.objects.length ? room.objects[found].riddle : DOOR_NOTE;
+}
+
+// Turns a number of milliseconds into a clock reading like "04:37".
+function formatTime(milliseconds) {
+  const total = Math.floor(milliseconds / 1000);
+  const minutes = String(Math.floor(total / 60)).padStart(2, "0");
+  const seconds = String(total % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
+// The first screen the player sees.
+function showTitle() {
+  document.body.className = "theme-barracks";
+  document.querySelector("h1").textContent = "International Fleet Training Program";
+  const best = loadBest();
+
+  game.innerHTML = `
+    <div class="title-screen">
+      <p class="eyebrow">Battle School admission test</p>
+      <h2 class="title">Ender's Game<span>Escape Room</span></h2>
+      <p class="tagline">Four rooms. Twenty questions. One hidden message.</p>
+      <ul class="how">
+        <li><kbd>A</kbd> <kbd>D</kbd> <span>Walk</span></li>
+        <li><kbd>W</kbd> <kbd>S</kbd> <span>Climb ladders</span></li>
+        <li><kbd>E</kbd> <span>Search what you are standing next to</span></li>
+      </ul>
+      <p class="warning">Follow each note to the right object. Every door stays sealed until all five of its clues are found.</p>
+      <div class="modes">
+        <button class="mode" id="normal">
+          <span class="mode-name">Normal</span>
+          <span class="mode-text">Take your time. A wrong answer locks the room for ${LOCKOUT_SECONDS} seconds, then restarts it.</span>
+        </button>
+        <button class="mode" id="speedrun">
+          <span class="mode-name">Speedrun</span>
+          <span class="mode-text">Race the clock. No briefings. A wrong answer restarts the room and adds ${SPEEDRUN_PENALTY} seconds.</span>
+          <span class="mode-best">${best ? "Best time " + formatTime(best) : "No best time yet"}</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("normal").onclick = () => startGame("normal");
+  document.getElementById("speedrun").onclick = () => startGame("speedrun");
+  document.getElementById("normal").focus();
+}
+
+// Starts a new game in the chosen mode.
+function startGame(chosenMode) {
+  mode = chosenMode;
+  roomIndex = 0;
+  lockdowns = 0;
+  penaltyTime = 0;
+  startedAt = Date.now();
+  startRoom();
 }
 
 // Draws the current room: the heading, the scene, the player, and the door code slots.
@@ -387,7 +481,11 @@ function renderRoom(showBriefing) {
       </div>
       <div class="hud-right">
         <span class="topic">${room.topic}</span>
-        <div class="pips">${pips}</div>
+        <div class="hud-meta">
+          ${mode === "speedrun" ? `<span class="badge">Speedrun</span>` : ""}
+          <span class="clock" id="clock">${formatTime(elapsed())}</span>
+          <div class="pips">${pips}</div>
+        </div>
       </div>
     </div>
     <div class="stage">
@@ -416,7 +514,7 @@ function renderRoom(showBriefing) {
       if (element.dataset.id === String(nearId)) {
         interact();
       } else {
-        setPrompt("Walk closer to search that.");
+        setPrompt("", "Walk closer to search that");
       }
     });
   });
@@ -427,13 +525,15 @@ function renderRoom(showBriefing) {
 
   if (showBriefing) {
     showPanel(`
-      <p class="eyebrow">${room.topic}</p>
+      <p class="eyebrow">${roomIndex > 0 && found === 0 ? "Door unlocked" : "Briefing"} &middot; ${room.topic}</p>
       <h3>${room.name}</h3>
       <p>${room.briefing}</p>
       <p class="riddle">${currentNote()}</p>
       <button class="choice" id="go">Begin search</button>
     `);
-    document.getElementById("go").onclick = closePanel;
+    const go = document.getElementById("go");
+    go.onclick = closePanel;
+    go.focus();
   }
 }
 
@@ -479,8 +579,9 @@ function panelOpen() {
 }
 
 document.addEventListener("keydown", event => {
-  if (panelOpen()) return;
   const key = event.key.toLowerCase();
+  if (key === "escape" && document.getElementById("overlay")) closePanel();
+  if (panelOpen()) return;
   if (MOVE_KEYS.includes(key)) {
     keys.add(key);
     event.preventDefault();
@@ -519,6 +620,13 @@ function frame(time) {
 
   const figure = document.getElementById("player");
   let moving = false;
+
+  // Keep the clock in the corner up to date.
+  const clock = document.getElementById("clock");
+  if (clock) {
+    const reading = formatTime(elapsed());
+    if (clock.textContent !== reading) clock.textContent = reading;
+  }
 
   if (!panelOpen()) {
     const room = rooms[roomIndex];
@@ -619,20 +727,27 @@ function updateNear() {
   });
 
   // Work out which hint to show at the bottom of the scene.
-  let hint = "";
   if (best) {
-    hint = `Press E to search the ${best.o.label}`;
+    setPrompt("E", `Search the ${best.o.label}`);
   } else if (player.ladder === null && ladderInReach() !== null) {
-    hint = player.level === "ground" ? "Press W to climb" : "Press S to climb down";
+    if (player.level === "ground") {
+      setPrompt("W", "Climb up");
+    } else {
+      setPrompt("S", "Climb down");
+    }
+  } else {
+    setPrompt("", "");
   }
-  setPrompt(hint);
 }
 
-function setPrompt(text) {
+// Shows a hint at the bottom of the scene, such as [E] Search the Bunk.
+function setPrompt(key, text) {
   const prompt = document.getElementById("prompt");
-  if (prompt.textContent === text) return;
-  prompt.textContent = text;
-  prompt.hidden = text === "";
+  const html = key ? `<kbd>${key}</kbd> ${text}` : text;
+  if (prompt.dataset.shown === html) return;
+  prompt.dataset.shown = html;
+  prompt.innerHTML = html;
+  prompt.hidden = html === "";
 }
 
 // Runs when the player presses E next to something.
@@ -721,7 +836,9 @@ function checkAnswer(i, choice) {
       <p class="riddle">${currentNote()}</p>
       <button class="choice" id="go">Keep searching</button>
     `);
-    document.getElementById("go").onclick = closePanel;
+    const go = document.getElementById("go");
+    go.onclick = closePanel;
+    go.focus();
   } else {
     startPenalty();
   }
@@ -729,6 +846,17 @@ function checkAnswer(i, choice) {
 
 // A wrong answer locks the room for LOCKOUT_SECONDS, then restarts it.
 function startPenalty() {
+  lockdowns++;
+
+  // Speedrun: no waiting. Add time to the clock and restart the room at once.
+  if (mode === "speedrun") {
+    penaltyTime += SPEEDRUN_PENALTY * 1000;
+    startRoom();
+    setPrompt("", `Wrong answer: +${SPEEDRUN_PENALTY} seconds. Room restarted.`);
+    document.getElementById("clock").classList.add("hit");
+    return;
+  }
+
   locked = true;
   let secondsLeft = LOCKOUT_SECONDS;
 
@@ -761,13 +889,28 @@ function startRoom() {
   player.y = standingY("ground");
   player.facing = 1;
   keys.clear();
-  renderRoom(true);
+  renderRoom(mode !== "speedrun"); // speedrun skips the briefing
 }
 
 // ---------- The door ----------
 
 function openDoor() {
   const room = rooms[roomIndex];
+
+  // The keypad stays sealed until every clue in the room has been found.
+  if (found < room.objects.length) {
+    showPanel(`
+      <p class="eyebrow">Door keypad</p>
+      <h3>Sealed</h3>
+      <p>The keypad will not switch on until all ${room.objects.length} clues are found. You have ${found}.</p>
+      <p class="riddle">${currentNote()}</p>
+      <button class="choice" id="go">Keep searching</button>
+    `);
+    const go = document.getElementById("go");
+    go.onclick = closePanel;
+    go.focus();
+    return;
+  }
 
   showPanel(`
     <p class="eyebrow">Door keypad</p>
@@ -788,12 +931,20 @@ function openDoor() {
       }
     } else {
       document.getElementById("message").textContent = "The door stays locked. Keep searching.";
+      shake(input);
     }
   };
 
   document.getElementById("unlock").onclick = tryCode;
   input.addEventListener("keydown", event => { if (event.key === "Enter") tryCode(); });
   input.focus();
+}
+
+// Shakes a text box to show the entry was wrong.
+function shake(element) {
+  element.classList.remove("shake");
+  void element.offsetWidth; // restarts the animation if it is already running
+  element.classList.add("shake");
 }
 
 // ---------- The final lock ----------
@@ -820,15 +971,10 @@ function showFinalLock() {
     // Ignore spaces and dashes, so "THE HIVE QUEEN FORGIVES" and "THEHI-VEQUE-ENFOR-GIVES" both work
     const guess = input.value.toUpperCase().replace(/[^A-Z]/g, "");
     if (guess === KEY) {
-      game.innerHTML = `
-        <div class="final">
-          <p class="eyebrow">You escaped</p>
-          <h2 class="win">The Hive Queen Forgives</h2>
-          <p>Ender carries her cocoon to a new world.</p>
-        </div>
-      `;
+      showWin();
     } else {
       document.getElementById("message").textContent = "That is not the message. Check your door codes and their order.";
+      shake(input);
     }
   };
 
@@ -836,8 +982,42 @@ function showFinalLock() {
   input.addEventListener("keydown", event => { if (event.key === "Enter") tryKey(); });
 }
 
+// The win screen, with the player's time and number of lockdowns.
+function showWin() {
+  const finalTime = elapsed();
+  const time = formatTime(finalTime);
+
+  // In speedrun mode, compare against the best time saved in this browser.
+  let bestLine = "";
+  if (mode === "speedrun") {
+    const best = loadBest();
+    if (best === null || finalTime < best) {
+      saveBest(finalTime);
+      bestLine = `<p class="record">New best time</p>`;
+    } else {
+      bestLine = `<p class="record">Best time ${formatTime(best)}</p>`;
+    }
+  }
+
+  game.innerHTML = `
+    <div class="final">
+      <p class="eyebrow">You escaped</p>
+      <h2 class="win">The Hive Queen Forgives</h2>
+      <p>Ender carries her cocoon to a new world.</p>
+      <div class="stats">
+        <div><span class="stat">${mode === "speedrun" ? "Speedrun" : "Normal"}</span><span class="stat-label">Mode</span></div>
+        <div><span class="stat">${time}</span><span class="stat-label">Time</span></div>
+        <div><span class="stat">${lockdowns}</span><span class="stat-label">Wrong answers</span></div>
+      </div>
+      ${bestLine}
+      <button class="choice" id="again">Play again</button>
+    </div>
+  `;
+  document.getElementById("again").onclick = showTitle;
+}
+
 // =====================================================
-// ARTWORK
+// 3. ARTWORK
 // Everything below is the drawings, written as SVG shapes.
 // Each object is drawn around its own centre point (0, 0).
 // The scene is 800 wide and 450 tall.
@@ -1181,5 +1361,5 @@ const ART = {
 };
 
 // Start the game. This must stay at the very end of the file.
-startRoom();
+showTitle();
 requestAnimationFrame(frame);
