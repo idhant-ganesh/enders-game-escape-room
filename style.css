@@ -35,6 +35,8 @@ body.theme-barracks {
   --fg: #d7dbde;
   --muted: #8a949e;
   --accent: #f2b134;
+  --ladder: #aab4be;
+  --platform: #f2b134;
   --head: "Black Ops One", Impact, sans-serif;
   --text: "Share Tech Mono", "Courier New", monospace;
   --radius: 2px;
@@ -46,6 +48,8 @@ body.theme-command {
   --fg: #d5ecff;
   --muted: #7d9cc0;
   --accent: #38bdf8;
+  --ladder: #38bdf8;
+  --platform: #7fd6ff;
   --head: "Orbitron", "Trebuchet MS", sans-serif;
   --text: "Chakra Petch", "Trebuchet MS", sans-serif;
   --radius: 14px;
@@ -57,6 +61,8 @@ body.theme-giant {
   --fg: #f3e9cc;
   --muted: #b3a585;
   --accent: #e6b85c;
+  --ladder: #b08a4e;
+  --platform: #8f8ca6;
   --head: "Cinzel", Georgia, serif;
   --text: "Crimson Text", Georgia, serif;
   --radius: 10px;
@@ -69,6 +75,8 @@ body.theme-hive {
   --fg: #ffdcae;
   --muted: #b98a55;
   --accent: #ff8a1f;
+  --ladder: #ffb24a;
+  --platform: #a85a12;
   --head: "Chakra Petch", Verdana, sans-serif;
   --text: "Chakra Petch", Verdana, sans-serif;
   --radius: 22px;
@@ -180,6 +188,12 @@ h2 {
 
 .hot.near .tag { opacity: 1; fill: var(--accent); }
 
+/* ---------- Ladders and platforms ---------- */
+.climb .rails { fill: none; stroke: var(--ladder); stroke-width: 3.5; stroke-linecap: round; }
+.climb .rungs { fill: none; stroke: var(--ladder); stroke-width: 2.5; }
+.climb .platform { fill: var(--platform); stroke: rgba(0, 0, 0, 0.5); stroke-width: 1; }
+.climb .brace { fill: none; stroke: var(--platform); stroke-width: 4; opacity: 0.7; }
+
 /* ---------- The player and the "Press E" prompt ---------- */
 #player { pointer-events: none; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8)); }
 #player .accent { fill: var(--accent); }
@@ -190,6 +204,28 @@ h2 {
 #player.walking .leg-b, #player.walking .arm-a { animation: swing 0.22s ease-in-out infinite alternate-reverse; }
 #player.walking .bob { animation: bob 0.22s ease-in-out infinite alternate; }
 #player.walking .shadow { animation: shadow 0.22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+
+/* Climbing animation: arms reach up and take turns pulling, legs take turns stepping. */
+#player.climbing .arm-a { animation: reach-a 0.3s ease-in-out infinite alternate; }
+#player.climbing .arm-b { animation: reach-b 0.3s ease-in-out infinite alternate; }
+#player.climbing .leg-a { animation: step 0.3s ease-in-out infinite alternate-reverse; }
+#player.climbing .leg-b { animation: step 0.3s ease-in-out infinite alternate; }
+#player.climbing.paused .limb { animation-play-state: paused; }
+
+@keyframes reach-a {
+  from { transform: rotate(180deg) translateY(-3px); }
+  to { transform: rotate(180deg) translateY(4px); }
+}
+
+@keyframes reach-b {
+  from { transform: rotate(180deg) translateY(4px); }
+  to { transform: rotate(180deg) translateY(-3px); }
+}
+
+@keyframes step {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
 
 @keyframes swing {
   from { transform: rotate(-32deg); }
@@ -424,3 +460,5 @@ input::placeholder { color: var(--muted); letter-spacing: 2px; font-size: 16px; 
 .win { font-size: 40px; text-shadow: 0 0 26px var(--accent); }
 
 #close[hidden] { display: none; }
+
+#player.climbing .shadow { opacity: 0; }
