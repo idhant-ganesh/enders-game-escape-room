@@ -1,183 +1,360 @@
 /* =====================================================
    ENDER'S GAME ESCAPE ROOM
    Each room has its own theme. The script puts a theme
-   class on <body>, and the colours below change with it.
+   class on <body>, and the colours and fonts below
+   change with it.
    ===================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Chakra+Petch:wght@400;700&family=Cinzel:wght@500;700&family=Crimson+Text&family=Orbitron:wght@500;800&family=Share+Tech+Mono&display=swap");
+
 body {
-  --bg: #05070f;
-  --scene: #0b1020;
-  --fg: #7CFC9A;
-  --accent: #7CFC9A;
-  --font: "Courier New", monospace;
+  --page: #05070f;
+  --surface: rgba(0, 0, 0, 0.5);
+  --fg: #d7dbde;
+  --muted: #8a949e;
+  --accent: #f2b134;
+  --on-accent: #111111;
+  --head: "Share Tech Mono", "Courier New", monospace;
+  --text: "Share Tech Mono", "Courier New", monospace;
+  --radius: 4px;
 
   margin: 0;
-  padding: 30px 16px;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font);
-  text-align: center;
+  padding: 18px 16px 28px;
   min-height: 100vh;
   box-sizing: border-box;
+  background: var(--page);
+  color: var(--fg);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.45;
 }
 
-/* ---------- Room 1: Battle School barracks (grey steel, hazard yellow) ---------- */
+/* ---------- Room 1: Battle School barracks (steel and hazard yellow) ---------- */
 body.theme-barracks {
-  --bg: linear-gradient(#2b2f33, #15171a);
-  --scene: repeating-linear-gradient(90deg, #3a3f44 0 80px, #33383d 80px 82px);
+  --page: linear-gradient(#23282d, #0d0f11);
   --fg: #d7dbde;
+  --muted: #8a949e;
   --accent: #f2b134;
-  --font: "Courier New", monospace;
+  --head: "Black Ops One", Impact, sans-serif;
+  --text: "Share Tech Mono", "Courier New", monospace;
+  --radius: 2px;
 }
 
-/* ---------- Room 2: Command School (deep space, blue glow) ---------- */
+/* ---------- Room 2: Command School (deep space and cyan light) ---------- */
 body.theme-command {
-  --bg: #030615;
-  --scene:
-    radial-gradient(white 1px, transparent 1px) 0 0 / 90px 90px,
-    radial-gradient(white 1px, transparent 1px) 40px 60px / 140px 140px,
-    #050b24;
-  --fg: #bfe3ff;
+  --page: radial-gradient(circle at 50% 0%, #0d1c4a, #02040c 70%);
+  --fg: #d5ecff;
+  --muted: #7d9cc0;
   --accent: #38bdf8;
-  --font: "Trebuchet MS", sans-serif;
+  --head: "Orbitron", "Trebuchet MS", sans-serif;
+  --text: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --radius: 14px;
 }
 
-/* ---------- Room 3: The Giant's Drink (storybook fantasy) ---------- */
+/* ---------- Room 3: The Giant's Drink (storybook dusk and gold) ---------- */
 body.theme-giant {
-  --bg: linear-gradient(#1d0f2e, #0d2a1c);
-  --scene: linear-gradient(#3b2466 0%, #1f4d33 60%, #143322 100%);
-  --fg: #f0e6c8;
-  --accent: #c084fc;
-  --font: Georgia, serif;
+  --page: linear-gradient(#1b0d33, #0b1f17);
+  --fg: #f3e9cc;
+  --muted: #b3a585;
+  --accent: #e6b85c;
+  --head: "Cinzel", Georgia, serif;
+  --text: "Crimson Text", Georgia, serif;
+  --radius: 10px;
+  font-size: 19px;
 }
 
 /* ---------- Room 4: The Formic hive (amber tunnels) ---------- */
 body.theme-hive {
-  --bg: linear-gradient(#3b1d06, #1a0f05);
-  --scene: radial-gradient(circle at 50% 40%, #6b3a0c, #24120a 75%);
-  --fg: #ffd9a0;
+  --page: radial-gradient(circle at 50% 30%, #3b1c07, #0c0502 75%);
+  --fg: #ffdcae;
+  --muted: #b98a55;
   --accent: #ff8a1f;
-  --font: Verdana, sans-serif;
+  --head: "Chakra Petch", Verdana, sans-serif;
+  --text: "Chakra Petch", Verdana, sans-serif;
+  --radius: 22px;
 }
 
 /* ---------- Final lock (terminal green) ---------- */
 body.theme-final {
-  --bg: #000000;
-  --fg: #7CFC9A;
-  --accent: #7CFC9A;
-  --font: "Courier New", monospace;
+  --page: #000000;
+  --fg: #b8f5c6;
+  --muted: #5d9a6c;
+  --accent: #7cfc9a;
+  --radius: 2px;
 }
 
-h1 { letter-spacing: 3px; }
-h2 { color: var(--accent); }
-
-.topic {
+/* ---------- Page title and room heading ---------- */
+h1 {
+  margin: 0 auto 10px;
+  max-width: 1000px;
+  font-family: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 5px;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  font-size: 14px;
+  text-align: center;
+  color: var(--muted);
 }
 
 #game {
-  max-width: 720px;
-  margin: 20px auto;
-  padding: 20px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.35);
+  width: 100%;
+  /* Keeps the whole room on screen without scrolling */
+  max-width: min(1000px, calc((100vh - 215px) * 16 / 9));
+  min-width: min(100%, 560px);
+  margin: 0 auto;
 }
 
-/* ---------- The scene and its clickable objects ---------- */
-#scene {
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.room-no,
+.topic,
+.eyebrow,
+.status-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h2 {
+  margin: 2px 0 0;
+  font-family: var(--head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+
+.hud-right { text-align: right; }
+.topic { color: var(--fg); }
+
+.pips { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+.pip { width: 26px; height: 5px; border-radius: 3px; background: var(--muted); opacity: 0.35; }
+.pip.done { background: var(--accent); opacity: 0.55; }
+.pip.now { background: var(--accent); opacity: 1; }
+
+/* ---------- The scene and its clickable drawings ---------- */
+.stage {
   position: relative;
-  height: 340px;
-  margin: 16px 0;
   border: 2px solid var(--accent);
-  border-radius: 8px;
-  background: var(--scene);
+  border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: 0 0 40px -12px var(--accent);
 }
 
-.object {
+#scene { display: block; width: 100%; height: auto; }
+
+.hot { cursor: pointer; outline: none; }
+.hot .hit { fill: transparent; }
+
+.hot .art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s, filter 0.18s;
+}
+
+.hot:hover .art,
+.hot:focus-visible .art {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 7px var(--accent)) brightness(1.15);
+}
+
+.hot .tag {
+  font-family: var(--text);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  fill: var(--fg);
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 3px;
+  paint-order: stroke;
+  opacity: 0.75;
+  transition: opacity 0.18s;
+}
+
+.hot:hover .tag,
+.hot:focus-visible .tag { opacity: 1; fill: var(--accent); }
+
+.hot.solved .art { opacity: 0.45; }
+.tick circle { fill: var(--accent); }
+.tick path { fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Door code slots under the scene ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.slots { display: flex; gap: 8px; }
+
+.slot {
+  width: 40px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--head);
+  font-size: 24px;
+  color: var(--accent);
+}
+
+.slot.filled { border-color: var(--accent); box-shadow: 0 0 14px -4px var(--accent); }
+.status-hint { font-size: 13px; color: var(--muted); }
+
+/* ---------- Pop-up panel for questions, clues and the keypad ---------- */
+#overlay {
   position: absolute;
-  transform: translate(-50%, -50%);
-  background: none;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+#overlay[hidden] { display: none; }
+
+#panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px 26px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: #0b0d10;
+  text-align: center;
+}
+
+.theme-command #panel { background: #060d24; }
+.theme-giant #panel { background: #1a0f2e; }
+.theme-hive #panel { background: #1a0c04; }
+
+#panel h3 {
+  margin: 4px 0 10px;
+  font-family: var(--head);
+  font-size: 26px;
+  color: var(--accent);
+}
+
+#panel p { margin: 8px 0; }
+.question { font-size: 1.05em; text-align: left; }
+
+#close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
   border: none;
-  padding: 4px;
-  color: var(--fg);
-  font-family: inherit;
-  font-size: 13px;
+  background: none;
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
   cursor: pointer;
 }
 
-.object .icon {
+#close:hover { color: var(--accent); }
+
+.choice {
   display: block;
-  font-size: 46px;
-  transition: transform 0.15s;
+  width: 100%;
+  margin: 9px 0;
+  padding: 11px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.95em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 
-.object:hover .icon,
-.object:focus .icon {
-  transform: scale(1.25);
-  filter: drop-shadow(0 0 8px var(--accent));
+.choice:hover:not(:disabled),
+.choice:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+
+#go, #unlock { text-align: center; letter-spacing: 2px; text-transform: uppercase; }
+
+.choice.wrong {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  opacity: 0.55;
+  cursor: default;
+  animation: shake 0.3s;
 }
 
-.object .label {
-  background: rgba(0, 0, 0, 0.55);
-  padding: 2px 6px;
-  border-radius: 4px;
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
 }
 
-.object.solved .icon { opacity: 0.4; }
-.object.solved .label::after { content: " ✓"; }
+.big-letter {
+  margin: 6px auto;
+  font-family: var(--head);
+  font-size: 84px;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 26px var(--accent);
+}
 
-.object.door .icon { font-size: 64px; }
+input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 12px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--accent);
+  font-family: var(--head);
+  font-size: 22px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 6px;
+}
 
-/* ---------- Clues, question panel, buttons ---------- */
-#clues {
+input:focus { outline: none; box-shadow: 0 0 18px -4px var(--accent); }
+input::placeholder { color: var(--muted); letter-spacing: 2px; font-size: 16px; }
+
+#message { min-height: 24px; color: #ff6b6b; }
+
+/* ---------- Final lock and win screen ---------- */
+.final {
+  max-width: 620px;
+  margin: 8vh auto 0;
+  padding: 30px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  text-align: center;
+  box-shadow: 0 0 40px -12px var(--accent);
+}
+
+.pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0; }
+
+.piece {
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
   font-size: 22px;
   letter-spacing: 4px;
   color: var(--accent);
 }
 
-#panel {
-  min-height: 120px;
-  padding: 10px;
-  border-top: 1px dashed var(--accent);
-}
+.win { font-size: 40px; text-shadow: 0 0 26px var(--accent); }
 
-.choice {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.4);
-  color: var(--fg);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.choice:hover {
-  background: var(--accent);
-  color: #000000;
-}
-
-input {
-  padding: 10px;
-  width: 80%;
-  box-sizing: border-box;
-  font-family: inherit;
-  font-size: 18px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-}
-
-#message {
-  color: #ff6b6b;
-  min-height: 24px;
-}
-
-.found { color: var(--accent); font-size: 18px; }
+#close[hidden] { display: none; }
