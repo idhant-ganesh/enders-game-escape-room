@@ -99,7 +99,7 @@ h1 {
 #game {
   width: 100%;
   /* Keeps the whole room on screen without scrolling */
-  max-width: min(1000px, calc((100vh - 215px) * 16 / 9));
+  max-width: min(1000px, calc((100vh - 285px) * 16 / 9));
   min-width: min(100%, 560px);
   margin: 0 auto;
 }
@@ -160,8 +160,7 @@ h2 {
   transition: transform 0.18s, filter 0.18s;
 }
 
-.hot:hover .art,
-.hot:focus-visible .art {
+.hot.near .art {
   transform: scale(1.07);
   filter: drop-shadow(0 0 7px var(--accent)) brightness(1.15);
 }
@@ -179,8 +178,52 @@ h2 {
   transition: opacity 0.18s;
 }
 
-.hot:hover .tag,
-.hot:focus-visible .tag { opacity: 1; fill: var(--accent); }
+.hot.near .tag { opacity: 1; fill: var(--accent); }
+
+/* ---------- The player and the "Press E" prompt ---------- */
+#player { pointer-events: none; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8)); }
+#player .accent { fill: var(--accent); }
+
+#prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--accent);
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+#prompt[hidden] { display: none; }
+
+/* ---------- The riddle note and the controls line ---------- */
+.note { margin: 10px 0 0; text-align: center; font-style: italic; }
+.note .status-label { font-style: normal; margin-right: 10px; }
+
+.riddle {
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: rgba(255, 255, 255, 0.05);
+  font-style: italic;
+  text-align: left;
+}
+
+.controls { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+kbd {
+  display: inline-block;
+  min-width: 14px;
+  padding: 1px 5px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  font-family: inherit;
+  color: var(--fg);
+}
 
 .hot.solved .art { opacity: 0.45; }
 .tick circle { fill: var(--accent); }
@@ -192,7 +235,7 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .slots { display: flex; gap: 8px; }
@@ -216,8 +259,9 @@ h2 {
 
 /* ---------- Pop-up panel for questions, clues and the keypad ---------- */
 #overlay {
-  position: absolute;
+  position: fixed; /* covers the whole window, so long questions always fit */
   inset: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -234,7 +278,7 @@ h2 {
   max-height: 100%;
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 22px 26px;
+  padding: 16px 24px;
   border: 2px solid var(--accent);
   border-radius: var(--radius);
   background: #0b0d10;
@@ -272,8 +316,8 @@ h2 {
 .choice {
   display: block;
   width: 100%;
-  margin: 9px 0;
-  padding: 11px 14px;
+  margin: 7px 0;
+  padding: 8px 14px;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.04);
