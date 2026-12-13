@@ -1,17 +1,20 @@
 // =====================================================
 // ENDER'S GAME ESCAPE ROOM
-// Each room is a drawn scene with 5 clickable objects.
-// Each object hides a question. A correct answer reveals
-// one letter of that room's door code.
+// Walk around each room with W A S D and press E to search.
+// A note with a riddle tells you which object to search next.
+// Each object hides a question. A correct answer reveals one
+// letter of the door code and a new note for the next object.
 // =====================================================
 
 // ---------- THE ROOMS ----------
 // code:   the door code. It needs one letter per object (5 objects = 5 letters).
-//         Object 1 reveals letter 1, object 2 reveals letter 2, and so on.
+//         Objects are searched in the order they are listed here:
+//         object 1 reveals letter 1, object 2 reveals letter 2, and so on.
+// riddle: the note that leads the player TO this object.
 // art:    which drawing to use (the drawings are at the bottom of this file).
 // x, y:   where the centre of the object sits in the scene (800 wide, 450 tall).
 // w, h:   the size of the area you can click.
-// answer: the position of the correct choice. 0 = first, 1 = second, 2 = third.
+// answer: the position of the correct choice. 0 = first, 1 = second, 2 = third, 3 = fourth.
 const rooms = [
   {
     name: "Battle School Barracks",
@@ -24,53 +27,63 @@ const rooms = [
     objects: [
       {
         art: "bunk", label: "Bunk", x: 112, y: 222, w: 164, h: 148,
-        q: "Alone in his bunk, Ender cries after hurting other boys and fears he is turning into Peter. What does this indirect characterization reveal?",
+        riddle: "Here a boy cries where no one can see him, and is a soldier again by morning.",
+        q: "After hurting other boys, Ender cries alone and fears he is becoming Peter. This indirect characterization mainly reveals that Ender",
         choices: [
-          "He regrets fighting only because he was almost caught",
-          "He hates the violence he is capable of, even when he chooses it",
-          "He is too weak to become a commander"
+          "grieves for his enemies but feels no fear about himself",
+          "is horrified by a capacity for violence he knows is real",
+          "feels guilt only when adults might find out what he did",
+          "believes the violence was forced on him and is not his fault"
         ],
         answer: 1
       },
       {
         art: "desk", label: "Desk", x: 440, y: 238, w: 128, h: 114,
-        q: "Valentine writes as Demosthenes in a voice far harsher than her own, and she is good at it. What does this suggest about her?",
+        riddle: "Through me, a launchie once signed his message as God.",
+        q: "Valentine finds she can write the harsh voice of Demosthenes convincingly. What does this most strongly suggest about her?",
         choices: [
-          "She secretly agrees with everything Demosthenes says",
-          "She writes only because Peter forces her and feels nothing about it",
-          "She has more of Peter's talent for manipulation than she wants to admit"
+          "She has privately come to share the views of Demosthenes",
+          "She writes only out of fear and takes no pride in the work",
+          "She understands politics far less well than Peter does",
+          "She is more like Peter than she is willing to admit"
         ],
-        answer: 2
+        answer: 3
       },
       {
         art: "locker", label: "Locker", x: 610, y: 214, w: 70, h: 164,
-        q: "Ender keeps kicking Stilson after Stilson is already down. What does his reasoning show about how his mind works?",
+        riddle: "I guard what little a launchie owns, and I open for one hand only.",
+        q: "Ender keeps kicking Stilson after he is down. His stated reasoning characterizes him as someone who",
         choices: [
-          "He is thinking ahead to prevent every future fight, not only winning this one",
-          "He loses control and cannot remember what he did",
-          "He enjoys cruelty in the same way Peter does"
+          "calculates how to end a threat permanently",
+          "wants the watching boys to admire his strength",
+          "is overwhelmed by rage and stops thinking clearly",
+          "copies the way Peter has always treated him"
         ],
         answer: 0
       },
       {
         art: "flashsuit", label: "Flash suit", x: 262, y: 214, w: 84, h: 152,
-        q: "In Dragon Army, Ender singles out Bean in front of everyone, then realizes what he has done. Why does the author include this moment?",
+        riddle: "Where the enemy's light touches me, I turn to stone.",
+        q: "Ender singles out Bean in front of Dragon Army, then recognizes what he is doing. The moment characterizes Ender as",
         choices: [
-          "To show that Ender dislikes Bean",
-          "To show that Ender has started using Graff's methods on someone else",
-          "To prove that Bean is a better soldier than Ender"
+          "more concerned with discipline than with winning",
+          "resentful of a soldier who may turn out to be smarter than he is",
+          "a commander repeating methods once used on him",
+          "too inexperienced to notice how his soldiers feel"
         ],
-        answer: 1
+        answer: 2
       },
       {
         art: "standings", label: "Standings", x: 440, y: 116, w: 148, h: 92,
-        q: "On the shuttle, Graff praises Ender in front of the other launchies. What does this mainly reveal about Graff?",
+        riddle: "Ender's name sat at my top, and it won him more enemies than friends.",
+        q: "On the shuttle, Graff praises Ender in front of the launchies. Considering the result, this choice shows Graff to be",
         choices: [
-          "He wants Ender to be popular with the group",
-          "He does not realize how the other boys will react",
-          "He will deliberately isolate a child if it produces a better commander"
+          "a poor judge of how children treat a favorite",
+          "testing whether the other boys can control their envy",
+          "sincerely proud and eager for others to respect Ender",
+          "willing to engineer a child's isolation for a purpose"
         ],
-        answer: 2
+        answer: 3
       }
     ]
   },
@@ -85,46 +98,55 @@ const rooms = [
     objects: [
       {
         art: "simulator", label: "Simulator", x: 392, y: 300, w: 190, h: 170,
-        q: "Ender wins the final battle believing it is only a test. How does this twist develop the theme of games and reality?",
+        riddle: "In me, Ender ended a world and believed he had only passed a test.",
+        q: "Ender wins the final battle believing it is a test. The twist most directly supports which idea?",
         choices: [
-          "It shows that calling war a game removes the moral weight that might have stopped him",
-          "It shows that games are harmless practice for real life",
-          "It shows that Ender would have made the same choice either way"
-        ],
-        answer: 0
-      },
-      {
-        art: "viewport", label: "Viewport", x: 156, y: 112, w: 130, h: 110,
-        q: "Which choice states a theme of the novel instead of just a topic?",
-        choices: [
-          "War and empathy",
-          "Understanding an enemy well enough to defeat them also means understanding them well enough to love them",
-          "The Formics invade twice before Ender is born"
-        ],
-        answer: 1
-      },
-      {
-        art: "ansible", label: "Ansible", x: 600, y: 232, w: 110, h: 176,
-        q: "The adults lie to Ender again and again, saying it is for the good of humanity. What question does the novel raise through this pattern?",
-        choices: [
-          "Whether children are naturally better soldiers than adults",
-          "Whether lying is always easy to detect",
-          "Whether saving many people can justify the harm done to one child"
+          "Children make better commanders because they feel less fear",
+          "Practice in simulations cannot prepare anyone for a real war",
+          "Treating war as a game can hide its moral cost from the fighter",
+          "Adults deceive children mainly to protect them from fear"
         ],
         answer: 2
       },
       {
-        art: "headset", label: "Headset", x: 180, y: 318, w: 84, h: 96,
-        q: "When the teachers keep changing the battle room rules against Dragon Army, Ender decides his real opponents are the teachers. Which theme does this develop?",
+        art: "viewport", label: "Viewport", x: 156, y: 112, w: 130, h: 110,
+        riddle: "I am the only way to see beyond this rock, and I open onto the dark.",
+        q: "Which statement is a theme of the novel, not a topic or a plot detail?",
         choices: [
-          "Hard work always leads to fair rewards",
-          "Those in power can control a person by controlling the rules of the game",
-          "Teamwork matters more than leadership"
+          "Truly knowing an enemy means coming to love them",
+          "Empathy and destruction in a time of war",
+          "Ender defeats the Formics at their home world",
+          "The cost of war on the children who are trained to fight it"
+        ],
+        answer: 0
+      },
+      {
+        art: "ansible", label: "Ansible", x: 600, y: 232, w: 110, h: 176,
+        riddle: "Light is too slow for this war. I am why a boy here can command a fleet far away.",
+        q: "Adults repeatedly deceive Ender for the sake of humanity. The pattern most clearly asks the reader to consider whether",
+        choices: [
+          "humanity deserved to survive the Formic wars at all",
+          "honesty would have made Ender a weaker commander",
+          "children can ever fully trust the adults who raise them",
+          "a good outcome can excuse the harm done to reach it"
+        ],
+        answer: 3
+      },
+      {
+        art: "headset", label: "Headset", x: 180, y: 318, w: 84, h: 96,
+        riddle: "Through me, Ender led Bean, Alai and Petra without ever seeing their faces.",
+        q: "When the teachers stack the rules against Dragon Army, Ender names the teachers as his real enemy. This develops the idea that",
+        choices: [
+          "rivalry between students matters less than it seems",
+          "whoever sets the rules holds power over the players",
+          "talent eventually overcomes any unfair obstacle",
+          "rules lose their meaning once someone breaks them"
         ],
         answer: 1
       },
       {
         art: "notes", label: "Mazer's notes", x: 540, y: 356, w: 96, h: 84,
+        riddle: "The man who won the last war, then waited decades to teach, left his thinking on me.",
         q: "True or False: By ending with Ender as Speaker for the Dead, the novel presents his victory as a simple triumph.",
         choices: [
           "True",
@@ -145,51 +167,61 @@ const rooms = [
     objects: [
       {
         art: "goblets", label: "Goblets", x: 400, y: 352, w: 172, h: 104,
-        q: "The Giant's Drink borrows from fairy tales: a giant, a riddle-like choice, a magical land. Why does it matter that Ender wins by attacking the Giant instead of choosing a drink?",
+        riddle: "Every choice I offer is death. The only way to win is to refuse to choose.",
+        q: "The Giant's Drink echoes fairy tales in which a hero must choose correctly to survive. Ender's solution departs from that tradition because he",
         choices: [
-          "It shows he refuses to accept the rules of a story that is designed to make him lose",
-          "It shows he never understood the fairy tale he was in",
-          "It shows the game was broken by a programming error"
+          "rejects the choice and attacks the one who offers it",
+          "asks for help from characters he met earlier in the game",
+          "solves the riddle through patience and careful logic",
+          "accepts defeat many times until the rules finally change"
         ],
         answer: 0
       },
       {
         art: "castle", label: "Castle", x: 636, y: 168, w: 144, h: 156,
-        q: "Peter's pen name alludes to John Locke, a philosopher known for reason and the idea that government needs the consent of the people. Why is this allusion ironic?",
+        riddle: "Beyond the Giant's bones I stand at the End of the World, and few players ever reach my door.",
+        q: "Peter's pen name alludes to John Locke, a philosopher tied to reason and government by consent. The allusion is ironic chiefly because Peter",
         choices: [
-          "Locke was actually a military general",
-          "Peter chooses the name by accident",
-          "A ruthless boy who wants power hides behind a name that stands for reason and consent"
+          "lets Valentine write most of the Locke essays",
+          "has never actually read the philosopher's work",
+          "seeks power through manipulation, not consent",
+          "argues online against the very ideas Locke defended"
         ],
         answer: 2
       },
       {
         art: "snake", label: "Snake", x: 222, y: 386, w: 96, h: 76,
-        q: "The historical Demosthenes was an Athenian speaker who warned his city about a rising foreign power. How does Valentine's Demosthenes fit this allusion?",
+        riddle: "In the tower I looked like a pattern in the rug, until I moved.",
+        q: "The historical Demosthenes warned Athens about a rising foreign power. Valentine's persona fits the allusion because her essays",
         choices: [
-          "She writes calm essays asking for peace",
-          "She stirs up public fear of a rival power on Earth",
-          "She refuses to write about politics at all"
+          "call for an end to the war against the Formics",
+          "urge readers to fear a rival bloc on Earth",
+          "defend the rights of children taken to Battle School",
+          "praise the Hegemony for keeping the nations at peace"
         ],
         answer: 1
       },
       {
         art: "mirror", label: "Mirror", x: 118, y: 250, w: 84, h: 152,
-        q: "Command School sits on Eros, which shares its name with the Greek god of love. What is the most likely effect of this allusion?",
+        riddle: "I am honest in a cruel way: I gave a boy his brother's face.",
+        q: "Command School is on Eros, named for the Greek god of love. Read alongside the ending, the name most plausibly underscores that",
         choices: [
-          "It hints that a love story is coming",
-          "It shows the commanders are fond of Greek myths",
-          "It ties the place of destruction to the idea that Ender defeats the enemy at the moment he understands them best"
+          "the commanders feel real affection for their students",
+          "love, not strategy, is what finally ends the war",
+          "Ender's loyalty to Valentine is what drives him to win",
+          "Ender understands the enemy most deeply as he destroys it"
         ],
-        answer: 2
+        answer: 3
       },
       {
         art: "well", label: "Well", x: 584, y: 346, w: 100, h: 140,
-        q: "When Ender leaves his launch group, Alai whispers \"Salaam,\" an Arabic word of peace. Why does this allusion carry so much weight in the scene?",
+        riddle: "Drop a question into me and you will wait a long time for the splash.",
+        q: "Alai's whispered \"Salaam\" is an Arabic greeting of peace. In context, the allusion matters most because it",
         choices: [
-          "It is a private, almost sacred gesture of friendship inside a school built for war",
-          "It is the password to the battle room",
-          "It shows that Alai wants to leave Battle School"
+          "marks a private bond in a place built to prevent one",
+          "reminds Ender of the family he left behind on Earth",
+          "signals that Alai expects to command Ender one day",
+          "shows Alai rejecting the war the school is training for"
         ],
         answer: 0
       }
@@ -206,53 +238,63 @@ const rooms = [
     objects: [
       {
         art: "cocoon", label: "Cocoon", x: 400, y: 292, w: 136, h: 160,
-        q: "In the Fantasy Game, Ender keeps returning to a strange landscape called the End of the World. What does this setting foreshadow?",
+        riddle: "I am the last of my kind's future, left where only one boy would know to look.",
+        q: "The End of the World landscape in the Fantasy Game foreshadows",
         choices: [
-          "The real place the Formics later build to lead him to the hive queen's cocoon",
-          "The battle room he will command in Dragon Army",
-          "The house where his family lives on Earth"
+          "the ruin of Earth if the Third Invasion fails",
+          "the colony world that Peter chooses for Ender",
+          "the battlefield where Ender fights his final exam",
+          "a real place the Formics later build from his memories"
         ],
-        answer: 0
+        answer: 3
       },
       {
         art: "worker", label: "Worker", x: 152, y: 236, w: 140, h: 116,
-        q: "At Command School, Ender has dreams in which the Formics seem to be searching through his memories. What do these dreams foreshadow?",
+        riddle: "I have hands but no will of my own. When my queen dies, I simply stop.",
+        q: "At Command School, Ender dreams of Formics sifting through his memories. Looking back, the dreams foreshadow that",
         choices: [
-          "That he will lose the final battle",
-          "That the hive queen has truly been reaching into his mind and will leave him a message",
-          "That he is too tired to keep training and will be sent home"
+          "Mazer is secretly shaping what Ender sees in the simulator",
+          "the hive queen has been reaching toward his mind",
+          "exhaustion is breaking down his ability to command",
+          "Ender will come to see himself as no better than Peter"
         ],
         answer: 1
       },
       {
         art: "carving", label: "Wall carving", x: 232, y: 112, w: 128, h: 96,
-        q: "After the Stilson fight, Ender explains that he wanted to win in a way that would end all future fights. What does this reasoning foreshadow?",
+        riddle: "My makers never spoke and never wrote, yet they left me here to be read.",
+        q: "Ender says he beat Stilson so badly in order to win every later fight too. This logic most directly foreshadows",
         choices: [
-          "That he will refuse to fight anyone again",
-          "That he will always fight fairly",
-          "That he will defeat the Formics so completely that they can never attack again"
+          "the teachers' plan to isolate him from his friends",
+          "his decision to leave Earth and never return",
+          "the total destruction of the Formic home world",
+          "his refusal to fight Bonzo until he is cornered"
         ],
         answer: 2
       },
       {
         art: "starmap", label: "Star map", x: 590, y: 116, w: 108, h: 108,
-        q: "Before Ender's \"final exam,\" high-ranking strangers fill the simulator room and watch in tense silence. What does this detail foreshadow?",
+        riddle: "I chart the long road between two species, and my red mark is where it ended.",
+        q: "Before the \"final exam,\" senior officers crowd the room and watch in strained silence. The detail foreshadows that",
         choices: [
-          "That Ender is about to be replaced as commander",
-          "That the battle is real and not a simulation",
-          "That the simulator is about to break down"
+          "the stakes of this battle are real",
+          "the simulator has been rigged so that he must lose",
+          "Ender's command is about to be handed to Bean",
+          "the officers doubt Mazer's methods of training"
         ],
-        answer: 1
+        answer: 0
       },
       {
         art: "armor", label: "Old armor", x: 150, y: 384, w: 124, h: 64,
-        q: "Each chapter opens with adults talking about Ender in secret. How do these conversations create foreshadowing?",
+        riddle: "Humans came into these tunnels once before Ender did. I am what one of them left behind.",
+        q: "Chapters open with unnamed adults discussing Ender. As foreshadowing, these exchanges work mainly by",
         choices: [
-          "They hint at plans and dangers before Ender meets them, so the reader senses what is coming when he cannot",
-          "They summarize events that have already happened",
-          "They show the war from the Formics' point of view"
+          "repeating earlier events from a more critical angle",
+          "showing that the adults disagree about everything",
+          "revealing what the adults intend before Ender learns it",
+          "revealing which of Ender's friends will later betray him"
         ],
-        answer: 0
+        answer: 2
       }
     ]
   }
@@ -265,19 +307,40 @@ const KEY = rooms.map(room => room.code).join("");
 // How long a wrong answer locks the room, in seconds.
 const LOCKOUT_SECONDS = 30;
 
+// How fast the player walks, and how close they must stand to search something.
+const WALK_SPEED = 230;
+const REACH = 26;
+
+// The note shown once every clue in a room has been found.
+const DOOR_NOTE = "You have every letter. Now find the way out.";
+
 // =====================================================
 // THE GAME
 // =====================================================
 const game = document.getElementById("game");
 let roomIndex = 0;
-let solved = new Set(); // which objects in the current room are solved
-let locked = false;      // true while the player is serving a wrong-answer penalty
+let found = 0;        // how many clues have been found in the current room
+let locked = false;   // true while the player is serving a wrong-answer penalty
+let nearId = null;    // the object the player is standing next to, if any
 
-// Draws the current room: the heading, the scene, and the door code slots.
+// The player's position in the scene, and the keys being held down.
+const START = { x: 40, y: 425 };
+const player = { x: START.x, y: START.y, facing: 1 };
+const keys = new Set();
+const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"];
+
+// The note the player is currently following.
+function currentNote() {
+  const room = rooms[roomIndex];
+  return found < room.objects.length ? room.objects[found].riddle : DOOR_NOTE;
+}
+
+// Draws the current room: the heading, the scene, the player, and the door code slots.
 function renderRoom(showBriefing) {
   const room = rooms[roomIndex];
   document.body.className = room.theme;
   document.querySelector("h1").textContent = "Ender's Game: Escape Room";
+  nearId = null;
 
   const pips = rooms.map((r, i) => {
     const state = i < roomIndex ? "done" : i === roomIndex ? "now" : "";
@@ -285,10 +348,10 @@ function renderRoom(showBriefing) {
   }).join("");
 
   const slots = room.code.split("").map((letter, i) => {
-    return `<span class="slot ${solved.has(i) ? "filled" : ""}">${solved.has(i) ? letter : ""}</span>`;
+    return `<span class="slot ${i < found ? "filled" : ""}">${i < found ? letter : ""}</span>`;
   }).join("");
 
-  const objects = room.objects.map((o, i) => hotspot(i, o, solved.has(i))).join("");
+  const objects = room.objects.map((o, i) => hotspot(i, o, i < found)).join("");
   const door = hotspot("door", room.door, false);
 
   game.innerHTML = `
@@ -307,24 +370,27 @@ function renderRoom(showBriefing) {
         ${BACKDROP[room.backdrop]}
         ${objects}
         ${door}
+        <g id="player" transform="translate(${player.x} ${player.y})">${ART.player}</g>
       </svg>
+      <div id="prompt" hidden></div>
       <div id="overlay" hidden><div id="panel"></div></div>
     </div>
     <div class="status">
       <span class="status-label">Door code</span>
       <div class="slots">${slots}</div>
-      <span class="status-hint">${solved.size} of ${room.objects.length} clues found</span>
+      <span class="status-hint">${found} of ${room.objects.length} clues found</span>
     </div>
+    <p class="note"><span class="status-label">Your note</span> ${currentNote()}</p>
+    <p class="controls">Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> &nbsp; Search with <kbd>E</kbd></p>
   `;
 
+  // Clicking still works, but only on the object you are standing next to.
   document.querySelectorAll(".hot").forEach(element => {
-    const id = element.dataset.id;
-    const open = () => (id === "door" ? openDoor() : openObject(Number(id)));
-    element.addEventListener("click", open);
-    element.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        open();
+    element.addEventListener("click", () => {
+      if (element.dataset.id === String(nearId)) {
+        interact();
+      } else {
+        setPrompt("Walk closer to search that.");
       }
     });
   });
@@ -338,19 +404,20 @@ function renderRoom(showBriefing) {
       <p class="eyebrow">${room.topic}</p>
       <h3>${room.name}</h3>
       <p>${room.briefing}</p>
+      <p class="riddle">${currentNote()}</p>
       <button class="choice" id="go">Begin search</button>
     `);
     document.getElementById("go").onclick = closePanel;
   }
 }
 
-// Builds one clickable drawing for the scene.
+// Builds one drawing for the scene.
 function hotspot(id, o, done) {
   const tick = done
     ? `<g class="tick" transform="translate(${o.w / 2 - 6} ${-o.h / 2 + 6})"><circle r="11"/><path d="M-5 0l4 4l7 -8"/></g>`
     : "";
   return `
-    <g class="hot ${done ? "solved" : ""}" data-id="${id}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-label="${o.label}">
+    <g class="hot ${done ? "solved" : ""}" data-id="${id}" transform="translate(${o.x} ${o.y})" aria-label="${o.label}">
       <rect class="hit" x="${-o.w / 2}" y="${-o.h / 2}" width="${o.w}" height="${o.h}" rx="10"/>
       <g class="art">${ART[o.art]}</g>
       ${tick}
@@ -359,7 +426,106 @@ function hotspot(id, o, done) {
   `;
 }
 
-// Opens and closes the pop-up panel that sits on top of the scene.
+// ---------- Moving around ----------
+
+// True when a pop-up is open or the rooms are finished, so the player should not move.
+function panelOpen() {
+  const overlay = document.getElementById("overlay");
+  return !overlay || !overlay.hidden;
+}
+
+document.addEventListener("keydown", event => {
+  if (panelOpen()) return;
+  const key = event.key.toLowerCase();
+  if (MOVE_KEYS.includes(key)) {
+    keys.add(key);
+    event.preventDefault();
+  } else if (key === "e" || key === " " || key === "enter") {
+    event.preventDefault();
+    interact();
+  }
+});
+
+document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+window.addEventListener("blur", () => keys.clear());
+
+// Runs about 60 times a second: moves the player and checks what is nearby.
+let lastTime = 0;
+function frame(time) {
+  const seconds = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+
+  if (!panelOpen()) {
+    let dx = 0;
+    let dy = 0;
+    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const length = Math.hypot(dx, dy); // keeps diagonal movement the same speed
+      player.x += (dx / length) * WALK_SPEED * seconds;
+      player.y += (dy / length) * WALK_SPEED * seconds;
+      player.x = Math.max(16, Math.min(784, player.x));
+      player.y = Math.max(40, Math.min(432, player.y));
+      if (dx !== 0) player.facing = dx;
+
+      const figure = document.getElementById("player");
+      figure.setAttribute("transform", `translate(${player.x.toFixed(1)} ${player.y.toFixed(1)}) scale(${player.facing} 1)`);
+      updateNear();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// Finds the closest object the player is standing next to and highlights it.
+function updateNear() {
+  const room = rooms[roomIndex];
+  const things = room.objects.map((o, i) => ({ id: i, o: o }));
+  things.push({ id: "door", o: room.door });
+
+  let best = null;
+  let bestDistance = Infinity;
+  things.forEach(thing => {
+    const o = thing.o;
+    const inside = Math.abs(player.x - o.x) < o.w / 2 + REACH && Math.abs(player.y - o.y) < o.h / 2 + REACH;
+    const distance = Math.hypot(player.x - o.x, player.y - o.y);
+    if (inside && distance < bestDistance) {
+      best = thing;
+      bestDistance = distance;
+    }
+  });
+
+  const newId = best ? best.id : null;
+  if (newId === nearId) return;
+  nearId = newId;
+
+  document.querySelectorAll(".hot").forEach(element => {
+    element.classList.toggle("near", element.dataset.id === String(nearId));
+  });
+  setPrompt(best ? `Press E to search the ${best.o.label}` : "");
+}
+
+function setPrompt(text) {
+  const prompt = document.getElementById("prompt");
+  prompt.textContent = text;
+  prompt.hidden = text === "";
+}
+
+// Runs when the player presses E next to something.
+function interact() {
+  if (nearId === null) return;
+  keys.clear();
+  if (nearId === "door") {
+    openDoor();
+  } else {
+    openObject(nearId);
+  }
+}
+
+// ---------- Pop-up panel ----------
+
 function showPanel(html) {
   document.getElementById("panel").innerHTML =
     `<button id="close" aria-label="Close">&times;</button>` + html;
@@ -372,12 +538,14 @@ function closePanel() {
   document.getElementById("overlay").hidden = true;
 }
 
-// Runs when the player clicks an object.
+// ---------- Searching objects ----------
+
 function openObject(i) {
   const room = rooms[roomIndex];
   const object = room.objects[i];
 
-  if (solved.has(i)) {
+  // Already solved: remind the player of its letter.
+  if (i < found) {
     showPanel(`
       <p class="eyebrow">Already searched</p>
       <h3>${object.label}</h3>
@@ -387,36 +555,49 @@ function openObject(i) {
     return;
   }
 
+  // Not the object the note is pointing to.
+  if (i > found) {
+    showPanel(`
+      <p class="eyebrow">${object.label}</p>
+      <h3>Nothing here yet</h3>
+      <p>You search but find nothing useful. Read your note again.</p>
+      <p class="riddle">${currentNote()}</p>
+      <button class="choice" id="go">Keep looking</button>
+    `);
+    document.getElementById("go").onclick = closePanel;
+    return;
+  }
+
   showPanel(`
     <p class="eyebrow">${object.label}</p>
     <p class="question">${object.q}</p>
     <div id="choices"></div>
-    <p id="message"></p>
   `);
 
   object.choices.forEach((text, choice) => {
     const button = document.createElement("button");
     button.className = "choice";
     button.textContent = text;
-    button.onclick = () => checkAnswer(i, choice, button);
+    button.onclick = () => checkAnswer(i, choice);
     document.getElementById("choices").appendChild(button);
   });
 }
 
 // Checks the answer to an object's question.
-function checkAnswer(i, choice, button) {
+function checkAnswer(i, choice) {
   const room = rooms[roomIndex];
   const object = room.objects[i];
 
   if (choice === object.answer) {
-    solved.add(i);
+    found++;
     renderRoom(false);
-    const allFound = solved.size === room.objects.length;
+    updateNear();
     showPanel(`
-      <p class="eyebrow">Clue found</p>
+      <p class="eyebrow">Clue found: letter ${i + 1}</p>
       <div class="big-letter">${room.code[i]}</div>
-      <p>Letter ${i + 1} of the door code.</p>
-      <button class="choice" id="go">${allFound ? "All clues found. Go to the door" : "Keep searching"}</button>
+      <p>A new note is tucked inside the ${object.label}:</p>
+      <p class="riddle">${currentNote()}</p>
+      <button class="choice" id="go">Keep searching</button>
     `);
     document.getElementById("go").onclick = closePanel;
   } else {
@@ -444,13 +625,23 @@ function startPenalty() {
     } else {
       clearInterval(timer);
       locked = false;
-      solved = new Set();
-      renderRoom(true);
+      startRoom();
     }
   }, 1000);
 }
 
-// Runs when the player clicks the door.
+// Starts (or restarts) the current room from the beginning.
+function startRoom() {
+  found = 0;
+  player.x = START.x;
+  player.y = START.y;
+  player.facing = 1;
+  keys.clear();
+  renderRoom(true);
+}
+
+// ---------- The door ----------
+
 function openDoor() {
   const room = rooms[roomIndex];
 
@@ -466,11 +657,10 @@ function openDoor() {
   const tryCode = () => {
     if (input.value.trim().toUpperCase() === room.code) {
       roomIndex++;
-      solved = new Set();
       if (roomIndex >= rooms.length) {
         showFinalLock();
       } else {
-        renderRoom(true);
+        startRoom();
       }
     } else {
       document.getElementById("message").textContent = "The door stays locked. Keep searching.";
@@ -481,6 +671,8 @@ function openDoor() {
   input.addEventListener("keydown", event => { if (event.key === "Enter") tryCode(); });
   input.focus();
 }
+
+// ---------- The final lock ----------
 
 // The last screen: join the four door codes into the hidden message.
 function showFinalLock() {
@@ -622,6 +814,18 @@ const BACKDROP = {
 };
 
 const ART = {
+  // ---------- The player ----------
+  player: `
+    <ellipse cy="25" rx="13" ry="4" fill="#000000" opacity=".45"/>
+    <rect x="-8" y="8" width="7" height="16" rx="3" fill="#aab4be"/><rect x="1" y="8" width="7" height="16" rx="3" fill="#aab4be"/>
+    <rect x="-14" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/><rect x="8" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/>
+    <rect x="-9" y="-11" width="18" height="22" rx="6" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
+    <rect class="accent" x="-9" y="-3" width="18" height="5"/>
+    <circle cy="-21" r="10" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
+    <rect x="-3" y="-26" width="12" height="9" rx="4" fill="#16222d"/>
+    <path d="M1 -23H5" stroke="#62d0ff" stroke-width="1.5" stroke-linecap="round"/>
+  `,
+
   // ---------- Room 1 ----------
   bunk: `
     <g fill="#59636d"><rect x="-80" y="-72" width="7" height="144"/><rect x="73" y="-72" width="7" height="144"/></g>
@@ -850,3 +1054,4 @@ const ART = {
 
 // Start the game. This must stay at the very end of the file.
 renderRoom(true);
+requestAnimationFrame(frame);
