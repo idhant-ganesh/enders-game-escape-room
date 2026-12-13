@@ -143,7 +143,9 @@ h2 {
 .hud-right { text-align: right; }
 .topic { color: var(--fg); }
 
-.pips { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+.hud-meta { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+.clock { display: inline-block; font-family: var(--head); font-size: 15px; letter-spacing: 2px; color: var(--accent); }
+.pips { display: flex; gap: 6px; justify-content: flex-end; }
 .pip { width: 26px; height: 5px; border-radius: 3px; background: var(--muted); opacity: 0.35; }
 .pip.done { background: var(--accent); opacity: 0.55; }
 .pip.now { background: var(--accent); opacity: 1; }
@@ -158,6 +160,7 @@ h2 {
 }
 
 #scene { display: block; width: 100%; height: auto; }
+.hud, .stage, .status, .note, .controls { animation: fade 0.3s ease-out; }
 
 .hot { cursor: pointer; outline: none; }
 .hot .hit { fill: transparent; }
@@ -182,11 +185,13 @@ h2 {
   stroke: rgba(0, 0, 0, 0.8);
   stroke-width: 3px;
   paint-order: stroke;
-  opacity: 0.75;
+  opacity: 0;
   transition: opacity 0.18s;
 }
 
+/* An object's name only appears when you stand next to it or have solved it. */
 .hot.near .tag { opacity: 1; fill: var(--accent); }
+.hot.solved .tag { opacity: 0.6; }
 
 /* ---------- Ladders and platforms ---------- */
 .climb .rails { fill: none; stroke: var(--ladder); stroke-width: 3.5; stroke-linecap: round; }
@@ -255,7 +260,10 @@ h2 {
   font-size: 14px;
   letter-spacing: 1px;
   white-space: nowrap;
+  animation: rise 0.15s ease-out;
 }
+
+#prompt kbd { margin-right: 6px; border-color: var(--accent); color: var(--accent); }
 
 #prompt[hidden] { display: none; }
 
@@ -312,7 +320,7 @@ kbd {
   color: var(--accent);
 }
 
-.slot.filled { border-color: var(--accent); box-shadow: 0 0 14px -4px var(--accent); }
+.slot.filled { border-color: var(--accent); box-shadow: 0 0 14px -4px var(--accent); animation: pop 0.25s ease-out; }
 .status-hint { font-size: 13px; color: var(--muted); }
 
 /* ---------- Pop-up panel for questions, clues and the keypad ---------- */
@@ -325,6 +333,7 @@ kbd {
   justify-content: center;
   padding: 16px;
   background: rgba(0, 0, 0, 0.78);
+  animation: fade 0.15s ease-out;
 }
 
 #overlay[hidden] { display: none; }
@@ -341,6 +350,8 @@ kbd {
   border-radius: var(--radius);
   background: #0b0d10;
   text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px -14px var(--accent);
+  animation: pop 0.18s ease-out;
 }
 
 .theme-command #panel { background: #060d24; }
@@ -387,22 +398,30 @@ kbd {
   transition: background 0.15s, color 0.15s;
 }
 
-.choice:hover:not(:disabled),
-.choice:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+.choice:hover { background: var(--accent); color: var(--on-accent); }
 
 #go, #unlock { text-align: center; letter-spacing: 2px; text-transform: uppercase; }
 
-.choice.wrong {
-  border-color: #ff6b6b;
-  color: #ff6b6b;
-  opacity: 0.55;
-  cursor: default;
-  animation: shake 0.3s;
-}
+.shake { animation: shake 0.3s; border-color: #ff6b6b; }
 
 @keyframes shake {
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .big-letter {
@@ -458,6 +477,89 @@ input::placeholder { color: var(--muted); letter-spacing: 2px; font-size: 16px; 
 }
 
 .win { font-size: 40px; text-shadow: 0 0 26px var(--accent); }
+
+.stats { display: flex; justify-content: center; gap: 48px; margin: 22px 0; }
+.stat { display: block; font-family: var(--head); font-size: 30px; color: var(--accent); }
+.stat-label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Title screen ---------- */
+.title-screen {
+  max-width: 640px;
+  margin: 1vh auto 0;
+  padding: 22px 32px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  box-shadow: 0 0 50px -14px var(--accent);
+  animation: pop 0.3s ease-out;
+}
+
+.title { font-size: 46px; letter-spacing: 2px; margin: 8px 0 4px; }
+.title span { display: block; font-size: 22px; letter-spacing: 12px; text-transform: uppercase; color: var(--fg); margin-top: 6px; }
+.tagline { color: var(--muted); margin: 10px 0 14px; }
+
+.how { list-style: none; padding: 0; margin: 0 auto 18px; display: inline-block; text-align: left; }
+.how li { margin: 6px 0; }
+.how kbd { min-width: 20px; padding: 3px 7px; text-align: center; border-color: var(--accent); color: var(--accent); }
+.how span { margin-left: 10px; }
+
+.warning { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+.title-screen { max-width: 700px; }
+#again { text-align: center; letter-spacing: 4px; text-transform: uppercase; font-size: 1.1em; padding: 13px; }
+
+/* The two mode buttons on the title screen. */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.mode:hover, .mode:focus-visible { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); outline: none; }
+.mode:focus-visible { box-shadow: 0 0 0 2px var(--fg); }
+.mode-name { font-family: var(--head); font-size: 24px; letter-spacing: 2px; color: var(--accent); }
+.mode-text { color: var(--fg); line-height: 1.4; }
+.mode-best { margin-top: auto; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+/* Speedrun badge and the clock flash after a time penalty. */
+.badge {
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.clock.hit { animation: hit 1.2s ease-out; }
+
+@keyframes hit {
+  0% { color: #ff6b6b; transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+.record { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+
+/* Keyboard focus ring, for players using Tab and Enter. */
+.choice:focus-visible, #close:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Turn off movement effects for people who have asked their computer for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 #close[hidden] { display: none; }
 
