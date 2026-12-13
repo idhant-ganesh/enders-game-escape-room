@@ -455,6 +455,9 @@ function frame(time) {
   const seconds = Math.min((time - lastTime) / 1000, 0.05);
   lastTime = time;
 
+  const figure = document.getElementById("player");
+  let moving = false;
+
   if (!panelOpen()) {
     let dx = 0;
     let dy = 0;
@@ -464,6 +467,7 @@ function frame(time) {
     if (keys.has("s") || keys.has("arrowdown")) dy += 1;
 
     if (dx !== 0 || dy !== 0) {
+      moving = true;
       const length = Math.hypot(dx, dy); // keeps diagonal movement the same speed
       player.x += (dx / length) * WALK_SPEED * seconds;
       player.y += (dy / length) * WALK_SPEED * seconds;
@@ -471,11 +475,13 @@ function frame(time) {
       player.y = Math.max(40, Math.min(432, player.y));
       if (dx !== 0) player.facing = dx;
 
-      const figure = document.getElementById("player");
       figure.setAttribute("transform", `translate(${player.x.toFixed(1)} ${player.y.toFixed(1)}) scale(${player.facing} 1)`);
       updateNear();
     }
   }
+
+  // The "walking" class switches the leg and arm animation on and off (see style.css).
+  if (figure) figure.classList.toggle("walking", moving);
   requestAnimationFrame(frame);
 }
 
@@ -816,14 +822,18 @@ const BACKDROP = {
 const ART = {
   // ---------- The player ----------
   player: `
-    <ellipse cy="25" rx="13" ry="4" fill="#000000" opacity=".45"/>
-    <rect x="-8" y="8" width="7" height="16" rx="3" fill="#aab4be"/><rect x="1" y="8" width="7" height="16" rx="3" fill="#aab4be"/>
-    <rect x="-14" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/><rect x="8" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/>
-    <rect x="-9" y="-11" width="18" height="22" rx="6" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
-    <rect class="accent" x="-9" y="-3" width="18" height="5"/>
-    <circle cy="-21" r="10" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
-    <rect x="-3" y="-26" width="12" height="9" rx="4" fill="#16222d"/>
-    <path d="M1 -23H5" stroke="#62d0ff" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse class="shadow" cy="25" rx="13" ry="4" fill="#000000" opacity=".45"/>
+    <g class="bob">
+      <rect class="limb leg-a" x="-8" y="8" width="7" height="16" rx="3" fill="#aab4be"/>
+      <rect class="limb leg-b" x="1" y="8" width="7" height="16" rx="3" fill="#aab4be"/>
+      <rect class="limb arm-a" x="-14" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/>
+      <rect class="limb arm-b" x="8" y="-9" width="6" height="17" rx="3" fill="#c3ccd4"/>
+      <rect x="-9" y="-11" width="18" height="22" rx="6" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
+      <rect class="accent" x="-9" y="-3" width="18" height="5"/>
+      <circle cy="-21" r="10" fill="#e9edf2" stroke="#1a1f24" stroke-width="1.5"/>
+      <rect x="-3" y="-26" width="12" height="9" rx="4" fill="#16222d"/>
+      <path d="M1 -23H5" stroke="#62d0ff" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
   `,
 
   // ---------- Room 1 ----------
